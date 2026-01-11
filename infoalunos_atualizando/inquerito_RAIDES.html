@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inquérito RAIDES</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --primary: #005fa3;
+        --secondary: #004a80;
+        --bg-light: #f4f6f9;
+        --card-light: #ffffff;
+        --text-light: #1f2937;
+        --muted-light: #6b7280;
+        --border-light: #d1d5db;
+        --bg-dark: #0f172a;
+        --card-dark: #1e293b;
+        --text-dark: #e5e7eb;
+        --muted-dark: #9ca3af;
+        --border-dark: #334155;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: light-dark(var(--bg-light), var(--bg-dark));
+        color: light-dark(var(--text-light), var(--text-dark));
+        padding: 100px 20px 20px;
+      }
+
+      /* NAVBAR */
+      .topinfobar {
+        width: 100%;
+        background-color: var(--primary);
+        color: white;
+        height: 56px;
+        padding: 0 20px;
+        font-weight: bold;
+        font-size: 15px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .menu-toggle {
+        position: absolute;
+        left: 15px;
+        cursor: pointer;
+        font-size: 22px;
+      }
+
+      #menu-checkbox {
+        display: none;
+      }
+
+      /* USER MENU */
+      .topbar__user {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+      }
+
+      .user-menu {
+        position: relative;
+      }
+
+      .user-trigger {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        color: white;
+        list-style: none;
+        padding: 6px 10px;
+        border-radius: 6px;
+        transition: background 0.2s ease;
+      }
+      .user-trigger:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+      .user-trigger::-webkit-details-marker,
+      .user-menu summary::marker {
+        display: none;
+      }
+
+      .avatar-img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+      }
+
+      .user-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        min-width: 260px;
+        background: light-dark(var(--card-light), var(--card-dark));
+        color: light-dark(var(--text-light), var(--text-dark));
+        border-radius: 10px;
+        padding: 14px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        display: none;
+        z-index: 2000;
+      }
+
+      .user-menu[open] .user-dropdown {
+        display: block;
+      }
+
+      .dropdown-item {
+        padding: 8px;
+        border-radius: 6px;
+        text-decoration: none;
+        color: inherit;
+        font-size: 13px;
+        display: block;
+      }
+
+      .dropdown-item:hover {
+        background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+      }
+
+      .logout {
+        color: #dc2626;
+        font-weight: 600;
+      }
+
+      .version {
+        display: block;
+        text-align: center;
+        font-size: 11px;
+        margin-top: 10px;
+        color: light-dark(var(--muted-light), var(--muted-dark));
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 250px;
+        background: var(--primary);
+        color: white;
+        height: 100vh;
+        padding: 20px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 999;
+        overflow-y: auto;
+      }
+
+      #menu-checkbox:checked ~ .sidebar {
+        transform: translateX(0);
+      }
+
+      .menu-list,
+      .submenu,
+      .submenusercicos {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .menu-item,
+      summary,
+      .submenu-item {
+        display: block;
+        padding: 10px;
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+
+      .menu-item:hover,
+      summary:hover,
+      .submenu-item:hover {
+        background-color: var(--secondary);
+      }
+
+      .menu-list > li {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        margin-bottom: 5px;
+        padding-bottom: 5px;
+      }
+      .page-container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        font-size: 22px;
+        margin-bottom: 20px;
+        color: var(--primary);
+      }
+
+      .painel {
+        background: light-dark(var(--card-light), var(--card-dark));
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        margin-bottom: 20px;
+      }
+
+      .painel h2 {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: var(--primary);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 15px;
+      }
+
+      label {
+        font-weight: 600;
+        font-size: 14px;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      select,
+      input {
+        width: 100%;
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid light-dark(var(--border-light), var(--border-dark));
+        background: light-dark(var(--card-light), var(--card-dark));
+        color: inherit;
+        font-size: 14px;
+      }
+
+      .btn {
+        margin-top: 20px;
+        background: var(--primary);
+        color: white;
+        padding: 10px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .btn:hover {
+        background: var(--secondary);
+      }
+
+      .section-label {
+        font-size: 15px;
+        font-weight: bold;
+        margin: 25px 0 10px;
+        color: var(--primary);
+      }
+      @media (max-width: 900px) {
+        .topinfobar p {
+          display: none;
+        }
+
+        .topinfobar {
+          justify-content: space-between;
+          padding: 0 16px;
+        }
+
+        .menu-toggle {
+          left: 0;
+        }
+
+        .topbar__user {
+          margin-left: auto;
+        }
+
+        .topbar__user .user-name {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <input type="checkbox" id="menu-checkbox" />
+    <div class="topinfobar">
+      <p>InfoAlunos - Serviço de Informação dos Alunos</p>
+      <label for="menu-checkbox" class="menu-toggle">☰</label>
+      <div class="topbar__user">
+        <details class="user-menu">
+          <summary class="user-trigger" aria-label="Abrir menu do utilizador">
+            <img
+              class="avatar-img"
+              src="assets/avatar.jpg"
+              alt="Foto de perfil"
+              width="32"
+              height="32"
+            />
+            <span class="user-name">Nome do Aluno</span>
+          </summary>
+          <div class="user-dropdown">
+            <p class="user-course">
+              Tecnologias e Programação de Sistemas de Informação
+            </p>
+            <p class="user-email">diretor.tpsi.tesp@mail.uma.pt</p>
+            <nav class="user-actions">
+              <a href="./recuperarsenha.html" class="dropdown-item"
+                ><span class="icon">🔒</span>Alterar Password</a
+              >
+              <a href="./dados_pessoais.html" class="dropdown-item"
+                ><span class="icon">📷</span>Alterar Foto</a
+              >
+              <a href="./login_infoalunos.html" class="dropdown-item logout"
+                ><span class="icon">🚪</span>Sair</a
+              >
+            </nav>
+            <small class="version">InfoAlunos - v3.1.4</small>
+          </div>
+        </details>
+      </div>
+    </div>
+    <aside class="sidebar">
+      <nav aria-label="Navegação principal">
+        <ul class="menu-list">
+          <li><a href="#" class="menu-item">Início</a></li>
+          <li>
+            <details>
+              <summary>Geral</summary>
+              <ul class="submenu">
+                <li><a href="#" class="submenu-item">Processos</a></li>
+                <li>
+                  <a href="./dados_pessoais.html" class="submenu-item"
+                    >Dados Pessoais</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="./privacidade_e _consentimentos.html"
+                    class="submenu-item"
+                    >Privacidade</a
+                  >
+                </li>
+                <li><a href="./ajuda.html" class="submenu-item">Ajuda</a></li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>Serviços</summary>
+              <ul class="submenusercicos">
+                <li>
+                  <a href="./pagamentos.html" class="submenu-item"
+                    >Pagamentos</a
+                  >
+                </li>
+                <li>
+                  <a href="./Inscrição_matricula.html" class="submenu-item"
+                    >Matricula/Inscrições</a
+                  >
+                </li>
+                <li>
+                  <a href="./inscricao_turmas.html" class="submenu-item"
+                    >Inscrição em Turmas</a
+                  >
+                </li>
+                <li>
+                  <a href="./Lista_Requerimentos.html" class="submenu-item"
+                    >Requerimentos</a
+                  >
+                </li>
+                <li>
+                  <a href="./cartao_uni.html" class="submenu-item"
+                    >Cartão Universitário</a
+                  >
+                </li>
+                <li>
+                  <a href="./SASUMa-Bolsas.html" class="submenu-item"
+                    >SASUMa-Bolsas</a
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>Concursos</summary>
+              <ul class="submenusercicos">
+                <li>
+                  <a href="./candidaturas.html" class="submenu-item"
+                    >Candidaturas</a
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>Avaliação</summary>
+              <ul class="submenusercicos">
+                <li><a href="./pautas.html" class="submenu-item">Pautas</a></li>
+                <li>
+                  <a href="./reclamacao_nota.html" class="submenu-item"
+                    >Reclamação de Nota</a
+                  >
+                </li>
+                <li>
+                  <a href="./reclamacao_nota.html" class="submenu-item"
+                    >Reclamação de Nota</a
+                  >
+                </li>
+                <li>
+                  <a href="./inqueritos.html" class="submenu-item"
+                    >Inquéritos</a
+                  >
+                </li>
+                <li></li>
+                <li>
+                  <a href="./inquerito_RAIDES.html" class="submenu-item"
+                    >Inquérito RAIDES</a
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>Creditações</summary>
+              <ul class="submenusercicos">
+                <li>
+                  <a href="./lista_processos.html" class="submenu-item"
+                    >Lista de Processos</a
+                  >
+                </li>
+                <li>
+                  <a href="./novo_processo.html" class="submenu-item"
+                    >Novo Processo</a
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>Documentos</summary>
+              <ul class="submenusercicos">
+                <li>
+                  <a href="./documento_academico.html" class="submenu-item"
+                    >Académicos</a
+                  >
+                </li>
+                <li>
+                  <a href="./Declaracao.html" class="submenu-item"
+                    >Declarações</a
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>Aula</summary>
+              <ul class="submenusercicos">
+                <li>
+                  <a href="./calendario.html" class="submenu-item"
+                    >Calendário</a
+                  >
+                </li>
+                <li>
+                  <a href="./sumarios.html" class="submenu-item">Sumários</a>
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>Disciplina</summary>
+              <ul class="submenusercicos">
+                <li><a href="./ficha.html" class="submenu-item">Ficha</a></li>
+                <li>
+                  <a href="./programa.html" class="submenu-item">Programa</a>
+                </li>
+                <li>
+                  <a href="./ficheiros.html" class="submenu-item">Ficheiros</a>
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>Curso</summary>
+              <ul class="submenusercicos">
+                <li>
+                  <a href="./Ficha_curricular.html" class="submenu-item"
+                    >Ficha Curricular</a
+                  >
+                </li>
+                <li>
+                  <a href="./horario.html" class="submenu-item">Horários</a>
+                </li>
+                <li>
+                  <a href="./historico_matriculas.html" class="submenu-item"
+                    >Historico de Matriculas/Inscrições</a
+                  >
+                </li>
+                <li>
+                  <a href="./historico_disciplinas.html" class="submenu-item"
+                    >Historico de Disciplinas Aprovadas</a
+                  >
+                </li>
+                <li>
+                  <a href="./transicao_bolonha.html" class="submenu-item"
+                    >Transição para Bolonha</a
+                  >
+                </li>
+                <li>
+                  <a href="./plano_conclusao.html" class="submenu-item"
+                    >Plano de Conclusão</a
+                  >
+                </li>
+                <li>
+                  <a href="./quadro_prescricao.html" class="submenu-item"
+                    >Quadro de Prescrição</a
+                  >
+                </li>
+                <li>
+                  <a href="./atividades_academicas.html" class="submenu-item"
+                    >Atividades Académicos do Aluno</a
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>Instituição</summary>
+              <ul class="submenusercicos">
+                <li>
+                  <a href="./estrutura_organica.html" class="submenu-item"
+                    >Estrutura Orgânica</a
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li><a href="./eleicoes.html" class="menu-item">Eleições</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="page-container">
+      <h1>
+        2022/2023 - CINEP - Tecnologias e Programação de Sistemas de Informação
+      </h1>
+
+      <section class="painel">
+        <h2>Avaliação | Inquérito RAIDES</h2>
+        <p>
+          Esta ficha/parte destina-se à recolha de dados, de acordo com as
+          regras estabelecidas pela Direção-Geral de Estatísticas da Educação e
+          Ciência, sendo de preenchimento obrigatório.
+        </p>
+
+        <div class="section-label">Informações sobre o ingresso</div>
+        <div class="form-grid">
+          <div>
+            <label>Ano Letivo de Ingresso</label>
+            <select>
+              <option>2022/2023</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-label">Escolaridade mais elevada</div>
+        <div class="form-grid">
+          <div>
+            <label>Nível de Escolaridade</label>
+            <select>
+              <option>Selecionar...</option>
+              <option>
+                Ensino secundário (12.º ano de escolaridade completo) ou
+                equivalente
+              </option>
+              <option>Ensino superior - bacharelato ou equivalente</option>
+              <option>
+                Ensino superior - curso técnico superior profissional ou
+                equivalente
+              </option>
+              <option>Ensino superior - doutoramento ou equivalente</option>
+              <option>Ensino superior - licenciatura ou equivalente</option>
+              <option>Ensino superior - mestrado ou equivalente</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div>
+            <label>País onde concluiu</label>
+            <select>
+              <option>Portugal</option>
+              <option>Brasil</option>
+              <option>Angola</option>
+              <option>Moçambique</option>
+              <option>Cabo Verde</option>
+              <option>Guiné-Bissau</option>
+              <option>Timor-Leste</option>
+              <option>São Tomé e Príncipe</option>
+              <option>França</option>
+              <option>Reino Unido</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div>
+            <label>Ano de conclusão</label>
+            <select>
+              <option>2025/2026</option>
+              <option>2024/2025</option>
+              <option>2023/2024</option>
+              <option>2022/2023</option>
+              <option>2021/2022</option>
+              <option>2020/2021</option>
+              <option>2019/2020</option>
+              <option>2018/2019</option>
+              <option>2017/2018</option>
+              <option>2016/2017</option>
+              <option>2015/2016</option>
+              <option>2014/2015</option>
+              <option>2013/2014</option>
+              <option>2012/2013</option>
+              <option>2011/2012</option>
+              <option>2010/2011</option>
+              <option>2009/2010</option>
+              <option>2008/2009</option>
+              <option>2007/2008</option>
+              <option>2006/2007</option>
+            </select>
+          </div>
+          <div>
+            <label>Tipo de estabelecimento</label>
+            <select>
+              <option>Público</option>
+              <option>Privado</option>
+              <option>Cooperativo</option>
+              <option>Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-label">Informações dos pais</div>
+        <div class="form-grid">
+          <div>
+            <label>Habilitação da Mãe</label>
+            <select>
+              <option>Ensino básico (1.º ciclo)</option>
+              <option>Ensino básico (2.º ciclo)</option>
+              <option>Ensino básico (3.º ciclo)</option>
+              <option>Ensino secundário (12.º ano) ou equivalente</option>
+              <option>Curso técnico superior profissional (CTeSP)</option>
+              <option>Licenciatura</option>
+              <option>Mestrado</option>
+              <option>Doutoramento</option>
+              <option>Não sabe / Não se aplica</option>
+            </select>
+          </div>
+          <div>
+            <label>Habilitação do Pai</label>
+            <select>
+              <option>Trabalhador por conta de outrem</option>
+              <option>Trabalhador por conta própria</option>
+              <option>Funcionário público</option>
+              <option>Desempregado</option>
+              <option>Estudante</option>
+              <option>Reformado</option>
+              <option>Doméstico(a)</option>
+              <option>Não sabe / Não se aplica</option>
+            </select>
+          </div>
+          <div>
+            <label>Situação Profissional da Mãe</label>
+            <select>
+              <option>Trabalhador por conta de outrem</option>
+              <option>Trabalhador por conta própria</option>
+              <option>Funcionário público</option>
+              <option>Desempregado</option>
+              <option>Estudante</option>
+              <option>Reformado</option>
+              <option>Doméstico(a)</option>
+              <option>Não sabe / Não se aplica</option>
+            </select>
+          </div>
+          <div>
+            <label>Situação Profissional do Pai</label>
+            <select>
+              <option>Trabalhador por conta de outrem</option>
+              <option>Trabalhador por conta própria</option>
+              <option>Funcionário público</option>
+              <option>Desempregado</option>
+              <option>Estudante</option>
+              <option>Reformado</option>
+              <option>Doméstico(a)</option>
+              <option>Não sabe / Não se aplica</option>
+            </select>
+          </div>
+          <div>
+            <label>Profissão da Mãe</label>
+            <select>
+              <option>Diretores e gestores</option>
+              <option>Profissionais das ciências e ensino</option>
+              <option>Técnicos e profissionais de nível intermédio</option>
+              <option>Trabalhadores administrativos</option>
+              <option>Trabalhadores dos serviços pessoais e proteção</option>
+              <option>Trabalhadores qualificados da indústria</option>
+              <option>Operários e trabalhadores similares</option>
+              <option>Trabalhadores não qualificados</option>
+              <option>Não sabe / Não se aplica</option>
+            </select>
+          </div>
+          <div>
+            <label>Profissão do Pai</label>
+            <select>
+              <option>Diretores e gestores</option>
+              <option>Profissionais das ciências e ensino</option>
+              <option>Técnicos e profissionais de nível intermédio</option>
+              <option>Trabalhadores administrativos</option>
+              <option>Trabalhadores dos serviços pessoais e proteção</option>
+              <option>Trabalhadores qualificados da indústria</option>
+              <option>Operários e trabalhadores similares</option>
+              <option>Trabalhadores não qualificados</option>
+              <option>Não sabe / Não se aplica</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-label">Informações do Aluno</div>
+        <div class="form-grid">
+          <div>
+            <label>Situação face ao emprego</label>
+            <select>
+              <option>Estudante</option>
+              <option>Trabalhador estudante</option>
+              <option>Trabalhador por conta de outrem</option>
+              <option>Trabalhador por conta própria</option>
+              <option>Desempregado</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div>
+            <label>Está a frequentar curso superior?</label>
+            <select>
+              <option>Sim</option>
+              <option>Não</option>
+              <option>Não se aplica</option>
+            </select>
+          </div>
+          <div>
+            <label>País onde concluiu o secundário</label>
+            <select>
+              <option>Portugal</option>
+              <option>Brasil</option>
+              <option>Angola</option>
+              <option>Moçambique</option>
+              <option>Cabo Verde</option>
+              <option>Guiné-Bissau</option>
+              <option>São Tomé e Príncipe</option>
+              <option>Timor-Leste</option>
+              <option>França</option>
+              <option>Espanha</option>
+              <option>Reino Unido</option>
+              <option>Alemanha</option>
+              <option>Itália</option>
+              <option>Holanda</option>
+              <option>Bélgica</option>
+              <option>Suíça</option>
+              <option>Luxemburgo</option>
+              <option>Estados Unidos</option>
+              <option>Canadá</option>
+              <option>Austrália</option>
+            </select>
+          </div>
+          <div>
+            <label>Beneficia de ação social escolar?</label>
+            <select>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn">Submeter inquérito</button>
+      </section>
+    </main>
+  </body>
+</html>
